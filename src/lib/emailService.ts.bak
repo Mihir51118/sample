@@ -1,0 +1,400 @@
+import nodemailer from 'nodemailer';
+import nodemailer from 'nodemailer';
+import nodemailer from 'nodemailer';
+import { supabase } from './supabase';
+
+export interface EventRegistration {
+  full_name: string;
+  email: string;
+  phone_code: string;
+  phone: string;
+  nationality: string;
+  interest: string;
+  referred_by: string;
+  event: string;
+}
+
+interface RegistrationResponse {
+  success: boolean;
+  data?: any;
+  error?: any;
+}
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: parseInt(process.env.SMTP_PORT || '587'),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASSWORD,
+  },
+});
+
+const getEmailContent = (name: string, event: string) => {
+  return `Registration Confirmed\n\nDear ${name},\n\nThank you for registering for ${event}. We're excited to have you join us!`;
+};
+
+export const sendConfirmationEmail = async (registration: EventRegistration) => {
+  try {
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || '"EventPro" <noreply@eventpro.com>',
+      to: registration.email,
+      subject: 'Event Registration Confirmation',
+      text: getEmailContent(registration.full_name, registration.event),
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.warn('Failed to send confirmation email:', error);
+    return { success: false, error };
+  }
+};
+
+export const submitRegistration = async (registration: EventRegistration): Promise<RegistrationResponse> => {
+  try {
+    const { data, error } = await supabase
+      .from('event_registrations')
+      .insert([registration]);
+
+    if (error) {
+      throw error;
+    }
+
+    const emailResult = await sendConfirmationEmail(registration);
+    
+    return { 
+      success: true, 
+      data: {
+        registration: data,
+        emailSent: emailResult.success
+      }
+    };
+  } catch (error) {
+    console.error('Registration error:', error);
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Registration failed' 
+    };
+  }
+};
+
+interface RegistrationResponse {
+  success: boolean;
+  data?: any;
+  error?: any;
+}
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: parseInt(process.env.SMTP_PORT || '587'),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASSWORD,
+  },
+});
+
+const emailTemplate = `
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <h1 style="color: #ff0000; text-align: center;">Registration Confirmed!</h1>
+    <p>Dear USER_NAME,</p>
+    <p>Thank you for registering for EVENT_NAME. We're excited to have you join us!</p>
+    <div style="background-color: #1a1a1a; color: #ffffff; padding: 20px; margin: 20px 0; border-radius: 5px;">
+      <h2 style="color: #ff0000;">Event Details:</h2>
+      <p><strong>Event:</strong> EVENT_NAME</p>
+      <p><strong>Date:</strong> EVENT_DATE</p>
+      <p><strong>Location:</strong> EVENT_LOCATION</p>
+      <p><strong>Ticket Type:</strong> TICKET_TYPE</p>
+    </div>
+  </div>
+`;
+
+const generateEmailContent = (
+  userName: string,
+  eventName: string,
+  eventDate: string,
+  eventLocation: string,
+  ticketType: string
+): string => {
+  return emailTemplate
+    .replace(/USER_NAME/g, userName)
+    .replace(/EVENT_NAME/g, eventName)
+    .replace(/EVENT_DATE/g, eventDate)
+    .replace(/EVENT_LOCATION/g, eventLocation)
+    .replace(/TICKET_TYPE/g, ticketType);
+};
+
+export const sendConfirmationEmail = async (registration: EventRegistration) => {
+  try {
+    const emailContent = generateEmailContent(
+      registration.full_name,
+      registration.event,
+      new Date().toLocaleDateString(),
+      'Event Venue',
+      registration.interest
+    );
+
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || '"EventPro" <noreply@eventpro.com>',
+      to: registration.email,
+      subject: 'Event Registration Confirmation',
+      html: emailContent,
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.warn('Failed to send confirmation email:', error);
+    return { success: false, error };
+  }
+};
+
+export const submitRegistration = async (registration: EventRegistration): Promise<RegistrationResponse> => {
+  try {
+    const { data, error } = await supabase
+      .from('event_registrations')
+      .insert([registration]);
+
+    if (error) {
+      throw error;
+    }
+
+    const emailResult = await sendConfirmationEmail(registration);
+    
+    return { 
+      success: true, 
+      data: {
+        registration: data,
+        emailSent: emailResult.success
+      }
+    };
+  } catch (error) {
+    console.error('Registration error:', error);
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Registration failed' 
+    };
+  }
+};
+
+interface RegistrationResponse {
+  success: boolean;
+  data?: any;
+  error?: any;
+}
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: parseInt(process.env.SMTP_PORT || '587'),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASSWORD,
+  },
+});
+
+const generateEmailTemplate = (userName: string, eventName: string, eventDate: string, eventLocation: string, ticketType: string): string => {
+  return `
+    <div>
+      <h1>Registration Confirmed!</h1>
+      <p>Dear ${userName},</p>
+      <p>Thank you for registering for ${eventName}.</p>
+      <div>
+        <h2>Event Details:</h2>
+        <p>Event: ${eventName}</p>
+        <p>Date: ${eventDate}</p>
+        <p>Location: ${eventLocation}</p>
+        <p>Ticket Type: ${ticketType}</p>
+      </div>
+    </div>
+  `;
+};
+};
+
+export const sendConfirmationEmail = async (registration: EventRegistration) => {
+  try {
+    const emailContent = generateEmailTemplate(
+      registration.full_name,
+      registration.event,
+      new Date().toLocaleDateString(),
+      'Event Venue',
+      registration.interest
+    );
+
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || '"EventPro" <noreply@eventpro.com>',
+      to: registration.email,
+      subject: 'Event Registration Confirmation',
+      html: emailContent,
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.warn('Failed to send confirmation email:', error);
+    return { success: false, error };
+  }
+};
+
+export const submitRegistration = async (registration: EventRegistration): Promise<RegistrationResponse> => {
+  try {
+    // Save to Supabase
+    const { data, error } = await supabase
+      .from('event_registrations')
+      .insert([registration]);
+
+    if (error) {
+      throw error;
+    }
+
+    // Send confirmation email
+    const emailResult = await sendConfirmationEmail(registration);
+    
+    return { 
+      success: true, 
+      data: {
+        registration: data,
+        emailSent: emailResult.success
+      }
+    };
+  } catch (error) {
+    console.error('Registration error:', error);
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Registration failed' 
+    };
+  }
+};
+
+export interface EventRegistration {
+  full_name: string;
+  email: string;
+  phone_code: string;
+  phone: string;
+  nationality: string;
+  interest: string;
+  referred_by: string;
+  event: string;
+}
+
+interface RegistrationResponse {
+  success: boolean;
+  data?: any;
+  error?: any;
+}
+
+export const submitRegistration = async (registration: EventRegistration): Promise<RegistrationResponse> => {
+  try {
+    // Save to Supabase
+    const { data, error } = await supabase
+      .from('event_registrations')
+      .insert([registration]);
+
+    if (error) {
+      throw error;
+    }
+
+    // Send confirmation email
+    const emailResult = await sendConfirmationEmail(registration);
+    
+    return { 
+      success: true, 
+      data: {
+        registration: data,
+        emailSent: emailResult.success
+      }
+    };
+  } catch (error) {
+    console.error('Registration failed:', error);
+    return { success: false, error };
+  }
+};
+
+async function sendConfirmationEmail(registration: EventRegistration) {
+  try {
+    const response = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        to: registration.email,
+        name: registration.full_name,
+        event: registration.event,
+        type: registration.interest
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to send email');
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.warn('Failed to send confirmation email:', error);
+    return { success: false, error };
+  }
+}
+
+const generateEmailTemplate = (
+  userName: string,
+  eventName: string,
+  eventDate: string,
+  eventLocation: string,
+  ticketType: string
+) => `
+  <html>
+    <body>
+      <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;">
+        <h1 style="color: #ff0000; text-align: center;">Registration Confirmed!</h1>
+        <p>Dear ${userName},</p>
+        <p>Thank you for registering for ${eventName}. We're excited to have you join us!</p>
+        <div style="background-color: #1a1a1a; padding: 20px; margin: 20px 0; border-radius: 5px;">
+          <h2 style="color: #ff0000;">Event Details:</h2>
+          <p><strong>Event:</strong> ${eventName}</p>
+          <p><strong>Date:</strong> ${eventDate}</p>
+          <p><strong>Location:</strong> ${eventLocation}</p>
+          <p><strong>Ticket Type:</strong> ${ticketType}</p>
+        </div>
+      </div>
+    </body>
+  </html>
+`;
+        </div>
+        <p>Please save this email for your records. If you have any questions, feel free to contact us.</p>
+        <div style="text-align: center; margin-top: 20px;">
+          <a href="#" style="background-color: #ff0000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Event Details</a>
+        </div>
+      </div>
+    `,
+  };
+
+  const adminEmailOptions = {
+    from: process.env.VITE_EMAIL_USER,
+    to: process.env.VITE_ADMIN_EMAIL,
+    subject: `New Registration: ${eventName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #000; color: #fff; border: 2px solid #ff0000;">
+        <h1 style="color: #ff0000; text-align: center;">New Event Registration</h1>
+        <div style="background-color: #1a1a1a; padding: 20px; margin: 20px 0; border-radius: 5px;">
+          <h2 style="color: #ff0000;">Registration Details:</h2>
+          <p><strong>Event:</strong> ${eventName}</p>
+          <p><strong>Attendee:</strong> ${userName}</p>
+          <p><strong>Email:</strong> ${userEmail}</p>
+          <p><strong>Date:</strong> ${eventDate}</p>
+          <p><strong>Location:</strong> ${eventLocation}</p>
+          <p><strong>Ticket Type:</strong> ${ticketType}</p>
+        </div>
+      </div>
+    `,
+  };
+
+  try {
+    // Send email to user
+    await transporter.sendMail(userEmailOptions);
+    // Send notification to admin
+    await transporter.sendMail(adminEmailOptions);
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending email:', error);
+    return { success: false, error };
+  }
+};
